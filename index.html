@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Presentación Académica | Mgtr. Abel Zuazo</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Fuentes Ejecutivas: Playfair Display (Serif para Títulos) y Lato (Sans-serif para cuerpo) -->
+    <link href="https://fonts.googleapis.com/css2?family=Lato:wght@300;400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;0,800;1,400&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Paleta Ejecutiva */
+            --color-navy: #0f1c2e;       /* Azul marino muy oscuro, casi negro */
+            --color-navy-light: #1a2a44; /* Azul marino para tarjetas */
+            --color-gold: #d4af37;       /* Dorado elegante */
+            --color-gold-light: #f3e5ab; /* Dorado pálido para textos secundarios */
+            --color-platinum: #f4f4f6;   /* Gris muy claro / blanco roto */
+            --color-text-body: #a0aec0;  /* Gris claro para legibilidad */
+        }
+        
+        body {
+            font-family: 'Lato', sans-serif;
+            background-color: var(--color-navy);
+            color: var(--color-platinum);
+            margin: 0;
+            padding: 0;
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden; /* Formato de diapositivas estricto */
+            background-image: linear-gradient(135deg, #0f1c2e 0%, #0a111a 100%);
+        }
+
+        h1, h2, h3, h4, .font-serif {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Utilidades de texto */
+        .text-gold { color: var(--color-gold); }
+        .border-gold { border-color: var(--color-gold); }
+        .bg-gold { background-color: var(--color-gold); }
+
+        /* Contenedor Maestro */
+        #deck-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Estilos de las Diapositivas */
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.8s ease-in-out, transform 0.8s ease-out;
+            transform: translateY(15px); /* Deslizamiento muy sutil hacia arriba */
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1;
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+            z-index: 10;
+        }
+
+        /* Cajas de contenido ejecutivo */
+        .executive-box {
+            background-color: rgba(26, 42, 68, 0.6);
+            border: 1px solid rgba(212, 175, 55, 0.2);
+            padding: 2.5rem;
+            border-radius: 4px; /* Bordes mínimamente redondeados, más sobrios */
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Foto de perfil */
+        .portrait-frame {
+            position: relative;
+            padding: 10px;
+        }
+        .portrait-frame::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 50%; height: 50%;
+            border-top: 2px solid var(--color-gold);
+            border-left: 2px solid var(--color-gold);
+            transition: all 0.5s ease;
+        }
+        .portrait-frame::after {
+            content: '';
+            position: absolute;
+            bottom: 0; right: 0;
+            width: 50%; height: 50%;
+            border-bottom: 2px solid var(--color-gold);
+            border-right: 2px solid var(--color-gold);
+            transition: all 0.5s ease;
+        }
+        .portrait-img {
+            width: 100%;
+            max-width: 380px;
+            object-fit: cover;
+            border-radius: 2px;
+            filter: contrast(1.05) grayscale(0.1); /* Toque sobrio a la foto */
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6);
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Líneas separadoras elegantes */
+        .divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--color-gold), transparent);
+            margin: 1.5rem 0;
+            opacity: 0.5;
+        }
+
+        /* Controles de navegación inferiores */
+        .controls-wrapper {
+            position: absolute;
+            bottom: 40px;
+            left: 0;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 30px;
+            z-index: 100;
+        }
+
+        .btn-nav {
+            background: transparent;
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .btn-nav:hover {
+            border-color: var(--color-gold);
+            color: var(--color-gold);
+            background: rgba(212, 175, 55, 0.1);
+        }
+
+        .dots-container {
+            display: flex;
+            gap: 12px;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: rgba(255,255,255,0.3);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .dot.active {
+            background-color: var(--color-gold);
+            transform: scale(1.5);
+        }
+
+        /* Listas y viñetas */
+        .executive-list li {
+            position: relative;
+            padding-left: 1.5rem;
+            margin-bottom: 0.75rem;
+            color: var(--color-platinum);
+        }
+        .executive-list li::before {
+            content: '■';
+            position: absolute;
+            left: 0;
+            top: 2px;
+            color: var(--color-gold);
+            font-size: 0.7rem;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Indicador de uso para la audiencia/usuario -->
+    <div class="absolute top-6 left-8 text-xs text-gray-500 tracking-widest uppercase z-50 font-bold">
+        Presentación Académica <span class="mx-2 text-gold">|</span> Gestión 2026
+    </div>
+    <div class="absolute top-6 right-8 text-xs text-gray-400 z-50 flex items-center gap-2">
+        <i class="fas fa-desktop"></i> Use las flechas ← →
+    </div>
+
+    <div id="deck-container">
+        
+        <!-- ================= SLIDE 1: PORTADA PRINCIPAL ================= -->
+        <div class="slide active" id="slide-0">
+            <div class="max-w-7xl w-full mx-auto px-8 lg:px-16 flex flex-col md:flex-row items-center justify-between gap-16">
+                
+                <!-- Columna Izquierda: Fotografía -->
+                <div class="w-full md:w-5/12 flex justify-center md:justify-end">
+                    <div class="portrait-frame">
+                        <!-- Fotografía del Magíster usando un enlace optimizado de Google Drive -->
+                        <img src="https://drive.google.com/thumbnail?id=1BoZSRUGUYWJl79Dg2-4NUuks4HfvAtV4&sz=w800" 
+                             alt="Mgtr. Abel Zuazo Gutiérrez" 
+                             class="portrait-img"
+                             onerror="this.src='https://placehold.co/380x450/1a2a44/d4af37?text=Foto+Magíster+Zuazo'">
+                    </div>
+                </div>
+
+                <!-- Columna Derecha: Títulos -->
+                <div class="w-full md:w-7/12 text-center md:text-left">
+                    <div class="flex items-center gap-4 justify-center md:justify-start mb-6">
+                        <div class="h-[1px] w-12 bg-gold"></div>
+                        <span class="uppercase tracking-[0.2em] text-gold text-sm font-bold">Perfil Docente</span>
+                    </div>
+                    
+                    <h1 class="text-5xl lg:text-7xl font-serif font-bold mb-4 leading-tight text-white drop-shadow-lg">
+                        Abel Zuazo <br/><span class="font-light italic text-gray-300">Gutiérrez</span>
+                    </h1>
+                    
+                    <h2 class="text-2xl font-light text-gray-400 mb-8 tracking-wide">
+                        Abogado Constitucionalista <span class="text-gold mx-2">|</span> Catedrático
+                    </h2>
+                    
+                    <div class="executive-box !py-6 !px-8 inline-block text-left mb-8 border-l-4 border-l-gold">
+                        <p class="text-lg text-gray-300 font-serif italic leading-relaxed">
+                            "Firme convicción en la defensa del Estado de Derecho, combinando la rigurosidad académica con la experiencia de la más alta administración estatal."
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap gap-6 justify-center md:justify-start">
+                        <div class="flex flex-col">
+                            <span class="text-3xl font-serif text-white">18</span>
+                            <span class="text-xs uppercase tracking-widest text-gold mt-1">Años de Experiencia</span>
+                        </div>
+                        <div class="w-[1px] h-12 bg-gray-700"></div>
+                        <div class="flex flex-col">
+                            <span class="text-3xl font-serif text-white">2</span>
+                            <span class="text-xs uppercase tracking-widest text-gold mt-1">Maestrías</span>
+                        </div>
+                        <div class="w-[1px] h-12 bg-gray-700"></div>
+                        <div class="flex flex-col">
+                            <span class="text-3xl font-serif text-white"><i class="fas fa-university"></i></span>
+                            <span class="text-xs uppercase tracking-widest text-gold mt-1">Alta Gestión Pública</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 2: FORMACIÓN ACADÉMICA ================= -->
+        <div class="slide" id="slide-1">
+            <div class="max-w-6xl w-full mx-auto px-8">
+                
+                <div class="text-center mb-12">
+                    <span class="uppercase tracking-widest text-gold text-sm font-bold block mb-2">Preparación Continua</span>
+                    <h2 class="text-4xl md:text-5xl font-serif text-white">Formación <span class="text-gray-400 italic">Académica</span></h2>
+                    <div class="divider w-32 mx-auto"></div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-10">
+                    
+                    <!-- Doctorados y Maestrías -->
+                    <div class="executive-box flex flex-col justify-center">
+                        <div class="flex items-center gap-4 mb-6">
+                            <i class="fas fa-graduation-cap text-3xl text-gold"></i>
+                            <h3 class="text-2xl font-serif text-white">Estudios de Postgrado</h3>
+                        </div>
+                        
+                        <div class="mb-6">
+                            <h4 class="text-sm uppercase tracking-wider text-gray-500 font-bold mb-3 border-b border-gray-700 pb-1">Candidaturas a Doctorado</h4>
+                            <ul class="executive-list">
+                                <li><strong>Derecho Procesal y Administración de Justicia</strong> (UMSA).</li>
+                                <li><strong>Justicia e Interpretación Constitucional</strong> (UMSS / U. Pisa / U. Valencia).</li>
+                            </ul>
+                        </div>
+
+                        <div>
+                            <h4 class="text-sm uppercase tracking-wider text-gray-500 font-bold mb-3 border-b border-gray-700 pb-1">Maestrías</h4>
+                            <ul class="executive-list">
+                                <li><strong>Derechos Humanos</strong> - UMSS (2025).</li>
+                                <li><strong>Derecho Constitucional</strong> - UMSS (2014).</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Especialización -->
+                    <div class="executive-box flex flex-col justify-center">
+                        <div class="flex items-center gap-4 mb-6">
+                            <i class="fas fa-certificate text-3xl text-gold"></i>
+                            <h3 class="text-2xl font-serif text-white">Diplomados y Especialidad</h3>
+                        </div>
+
+                        <p class="text-gray-400 mb-6 leading-relaxed">
+                            Base académica cimentada en la Universidad Privada Boliviana, Universidad Central, UNIVALLE y UMSS, abarcando áreas críticas del derecho:
+                        </p>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div class="p-4 border border-gray-700 bg-[#142033] rounded-sm hover:border-gold transition">
+                                <i class="fas fa-globe-americas text-gray-500 mb-2"></i>
+                                <h5 class="text-white font-bold text-sm">Derecho Internacional</h5>
+                            </div>
+                            <div class="p-4 border border-gray-700 bg-[#142033] rounded-sm hover:border-gold transition">
+                                <i class="fas fa-balance-scale-left text-gray-500 mb-2"></i>
+                                <h5 class="text-white font-bold text-sm">Argumentación Jurídica</h5>
+                            </div>
+                            <div class="p-4 border border-gray-700 bg-[#142033] rounded-sm hover:border-gold transition">
+                                <i class="fas fa-gavel text-gray-500 mb-2"></i>
+                                <h5 class="text-white font-bold text-sm">Derecho Procesal Civil</h5>
+                            </div>
+                            <div class="p-4 border border-gray-700 bg-[#142033] rounded-sm hover:border-gold transition">
+                                <i class="fas fa-chalkboard-teacher text-gray-500 mb-2"></i>
+                                <h5 class="text-white font-bold text-sm">Docencia Universitaria</h5>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 3: TRAYECTORIA PROFESIONAL ================= -->
+        <div class="slide" id="slide-2">
+            <div class="max-w-6xl w-full mx-auto px-8">
+                
+                <div class="flex flex-col md:flex-row gap-12 items-center">
+                    
+                    <div class="w-full md:w-1/3 text-center md:text-left">
+                        <span class="uppercase tracking-widest text-gold text-sm font-bold block mb-2">Servicio al Estado</span>
+                        <h2 class="text-4xl md:text-5xl font-serif text-white mb-6">Trayectoria <br/><span class="text-gray-400 italic">Institucional</span></h2>
+                        <p class="text-gray-400 leading-relaxed mb-6">
+                            Experiencia práctica forjada en los más altos tribunales e instituciones de la administración del Estado Plurinacional de Bolivia.
+                        </p>
+                        <i class="fas fa-landmark text-6xl text-gray-800 opacity-50"></i>
+                    </div>
+
+                    <div class="w-full md:w-2/3">
+                        <div class="executive-box relative">
+                            <!-- Línea de tiempo vertical -->
+                            <div class="absolute left-10 top-10 bottom-10 w-[2px] bg-gray-700"></div>
+
+                            <div class="space-y-8 relative z-10">
+                                
+                                <!-- Item 1 -->
+                                <div class="pl-12 relative">
+                                    <div class="absolute left-[3px] top-1.5 w-3 h-3 bg-gold rounded-full ring-4 ring-[#1a2a44]"></div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <h3 class="text-xl font-serif text-white font-bold">Tribunal Constitucional Plurinacional</h3>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-gold">2026 - Presente</span>
+                                    </div>
+                                    <h4 class="text-sm text-gray-300 font-bold mb-2">Asistente Autonómico Sala II</h4>
+                                    <p class="text-gray-500 text-sm">Análisis e interpretación de la justicia constitucional y resguardo de las autonomías.</p>
+                                </div>
+
+                                <!-- Item 2 -->
+                                <div class="pl-12 relative">
+                                    <div class="absolute left-[3px] top-1.5 w-3 h-3 bg-gray-400 rounded-full ring-4 ring-[#1a2a44]"></div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <h3 class="text-xl font-serif text-white font-bold">Procuraduría General del Estado</h3>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">2023 - 2025</span>
+                                    </div>
+                                    <h4 class="text-sm text-gray-300 font-bold mb-2">Director Departamental Cbba. / Director Gral. Registro</h4>
+                                    <p class="text-gray-500 text-sm">Defensa legal de los intereses del Estado y gestión pública institucional a nivel nacional.</p>
+                                </div>
+
+                                <!-- Item 3 -->
+                                <div class="pl-12 relative">
+                                    <div class="absolute left-[3px] top-1.5 w-3 h-3 bg-gray-400 rounded-full ring-4 ring-[#1a2a44]"></div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <h3 class="text-xl font-serif text-white font-bold">Tribunal Electoral Departamental / SERECI</h3>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">2021 - 2023</span>
+                                    </div>
+                                    <h4 class="text-sm text-gray-300 font-bold mb-2">Secretario de Cámara y Autoridad Sumariante</h4>
+                                </div>
+
+                                <!-- Item 4 -->
+                                <div class="pl-12 relative">
+                                    <div class="absolute left-[3px] top-1.5 w-3 h-3 bg-gray-400 rounded-full ring-4 ring-[#1a2a44]"></div>
+                                    <div class="flex justify-between items-end mb-1">
+                                        <h3 class="text-xl font-serif text-white font-bold">Cámara de Senadores</h3>
+                                        <span class="text-xs font-bold uppercase tracking-wider text-gray-400">2011 - 2016</span>
+                                    </div>
+                                    <h4 class="text-sm text-gray-300 font-bold mb-1">Secretario General</h4>
+                                    <p class="text-gray-500 text-sm">Previamente Secretario Técnico de diversas comisiones legislativas y seguridad del Estado.</p>
+                                </div>
+
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 4: EL CATEDRÁTICO ================= -->
+        <div class="slide" id="slide-3">
+            <div class="max-w-6xl w-full mx-auto px-8">
+                
+                <div class="text-center mb-10">
+                    <span class="uppercase tracking-widest text-gold text-sm font-bold block mb-2">Docencia Universitaria</span>
+                    <h2 class="text-4xl md:text-5xl font-serif text-white">Vocación <span class="text-gray-400 italic">Académica</span></h2>
+                    <div class="divider w-32 mx-auto"></div>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Compartiendo el conocimiento jurídico y la metodología teórico-práctica en el sistema universitario nacional, en niveles de Pregrado y Postgrado.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    
+                    <!-- Áreas de Dominio -->
+                    <div class="executive-box">
+                        <div class="border-b border-gray-700 pb-4 mb-6">
+                            <h3 class="text-2xl font-serif text-white">Áreas de Especialidad</h3>
+                        </div>
+                        <ul class="space-y-4">
+                            <li class="flex items-start gap-4 p-3 bg-[#111c2e] rounded-sm border-l-2 border-gold">
+                                <i class="fas fa-book-open text-gray-400 mt-1"></i>
+                                <div>
+                                    <h4 class="text-white font-bold">Derecho Constitucional</h4>
+                                    <p class="text-xs text-gray-500">Teoría de la Constitución y Procesal Constitucional.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 p-3 bg-[#111c2e] rounded-sm border-l-2 border-gold">
+                                <i class="fas fa-users text-gray-400 mt-1"></i>
+                                <div>
+                                    <h4 class="text-white font-bold">Derechos Humanos</h4>
+                                    <p class="text-xs text-gray-500">Derechos fundamentales y poblaciones vulnerables.</p>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-4 p-3 bg-[#111c2e] rounded-sm border-l-2 border-gold">
+                                <i class="fas fa-shield-alt text-gray-400 mt-1"></i>
+                                <div>
+                                    <h4 class="text-white font-bold">Gestión Pública</h4>
+                                    <p class="text-xs text-gray-500">Defensa legal del Estado y litigio estratégico.</p>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Instituciones -->
+                    <div class="executive-box bg-[#1a2a44]">
+                        <div class="border-b border-gray-700 pb-4 mb-6">
+                            <h3 class="text-2xl font-serif text-white">Instituciones de Cátedra</h3>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">UMSS</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">San Simón</span>
+                            </div>
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">UMSA</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">San Andrés</span>
+                            </div>
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">UNIVALLE</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">Privada del Valle</span>
+                            </div>
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">UATF</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">Tomás Frías</span>
+                            </div>
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">UPDS</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">Domingo Savio</span>
+                            </div>
+                            <div class="text-center py-4 px-2 border border-gray-700 bg-[#142033] hover:bg-[#1a2a44] transition group">
+                                <span class="block text-white font-bold font-serif text-lg group-hover:text-gold transition">EAE</span>
+                                <span class="text-[0.65rem] uppercase text-gray-500">Abogados del Estado</span>
+                            </div>
+                        </div>
+                        
+                        <p class="text-center text-xs text-gray-500 mt-4 italic">Junto a otras prestigiosas casas de estudios superiores (UNSXX, UPEA, USIP).</p>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= SLIDE 5: PRODUCCIÓN INTELECTUAL ================= -->
+        <div class="slide" id="slide-4">
+            <div class="max-w-4xl w-full mx-auto px-8 text-center">
+                
+                <i class="fas fa-pen-nib text-5xl text-gold mb-6"></i>
+                <h2 class="text-4xl md:text-5xl font-serif text-white mb-8">Aporte <span class="text-gray-400 italic">Doctrinal</span></h2>
+                
+                <!-- Libro Principal -->
+                <div class="executive-box text-left mb-8 relative overflow-hidden border-t-4 border-t-gold">
+                    <span class="text-xs tracking-widest text-gray-400 uppercase font-bold block mb-2">Obra de Autoría Principal</span>
+                    <h3 class="text-3xl font-serif text-white mb-3">"Ley Interpretativa la Voluntad del Legislador Histórico"</h3>
+                    <div class="flex items-center gap-2 text-gold font-bold mb-4">
+                        <i class="fas fa-bookmark"></i>
+                        <span>Editorial Kipus, 2017</span>
+                    </div>
+                    <p class="text-gray-400 italic border-l-2 border-gray-600 pl-4">
+                        Una obra fundamental para comprender los cimientos de la interpretación jurídica y constitucional en el marco normativo actual boliviano.
+                    </p>
+                </div>
+
+                <!-- Coautorías -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 text-left mb-12">
+                    <div class="p-6 bg-[#1a2a44] border border-gray-700 rounded-sm">
+                        <span class="text-xs text-gray-500 uppercase font-bold block mb-1">Coautoría</span>
+                        <h4 class="text-white font-serif font-bold text-lg leading-snug">Estado de Derecho y la Justicia Constitucional en el Siglo XXI</h4>
+                    </div>
+                    <div class="p-6 bg-[#1a2a44] border border-gray-700 rounded-sm">
+                        <span class="text-xs text-gray-500 uppercase font-bold block mb-1">Coautoría</span>
+                        <h4 class="text-white font-serif font-bold text-lg leading-snug">Seguridad Ciudadana Propuesta de Cochabamba 2018</h4>
+                    </div>
+                </div>
+
+                <!-- Botón de Contacto -->
+                <div>
+                    <h3 class="text-xl text-gray-300 font-serif mb-6 italic">"El derecho evoluciona en las aulas y se aplica en los tribunales"</h3>
+                    <a href="mailto:abelzuazo@gmail.com" class="inline-flex items-center gap-3 px-8 py-3 bg-transparent border-2 border-gold text-gold font-bold uppercase tracking-widest text-sm hover:bg-gold hover:text-navy transition-all duration-300">
+                        <i class="fas fa-envelope"></i> Contactar al Catedrático
+                    </a>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Controles de Navegación -->
+    <div class="controls-wrapper">
+        <button class="btn-nav" onclick="prevSlide()" title="Anterior">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <div class="dots-container" id="dots-container">
+            <!-- Puntos dinámicos -->
+        </div>
+        <button class="btn-nav" onclick="nextSlide()" title="Siguiente">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const dotsContainer = document.getElementById('dots-container');
+        let currentSlide = 0;
+        const totalSlides = slides.length;
+
+        // Generar puntos de navegación
+        for (let i = 0; i < totalSlides; i++) {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (i === 0) dot.classList.add('active');
+            dot.onclick = () => goToSlide(i);
+            dotsContainer.appendChild(dot);
+        }
+        const dots = document.querySelectorAll('.dot');
+
+        function updateUI() {
+            slides.forEach((slide, index) => {
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                } else {
+                    slide.classList.remove('active');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                } else {
+                    dot.classList.remove('active');
+                }
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide < totalSlides - 1) {
+                currentSlide++;
+                updateUI();
+            }
+        }
+
+        function prevSlide() {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateUI();
+            }
+        }
+
+        function goToSlide(index) {
+            currentSlide = index;
+            updateUI();
+        }
+
+        // Eventos de Teclado (para usar en clase)
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'Space' || e.key === 'Enter' || e.key === 'PageDown') {
+                nextSlide();
+            } else if (e.key === 'ArrowLeft' || e.key === 'Backspace' || e.key === 'PageUp') {
+                prevSlide();
+            }
+        });
+        
+        // Soporte para gestos táctiles (Móvil / Tablet)
+        let touchstartX = 0;
+        let touchendX = 0;
+        
+        document.addEventListener('touchstart', e => {
+            touchstartX = e.changedTouches[0].screenX;
+        });
+
+        document.addEventListener('touchend', e => {
+            touchendX = e.changedTouches[0].screenX;
+            handleGesture();
+        });
+
+        function handleGesture() {
+            if (touchendX < touchstartX - 50) nextSlide(); // Swipe Izquierda
+            if (touchendX > touchstartX + 50) prevSlide(); // Swipe Derecha
+        }
+    </script>
+</body>
+</html>
